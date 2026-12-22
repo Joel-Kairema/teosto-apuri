@@ -1,75 +1,50 @@
-![Apuri](kuvakaappaus.png).
+# Palveluneuvojan apuri
 
-# Palveluneuvojan apuri (prototyyppi)
+Prototyyppi, joka luonnostelee vastauksia musiikintekijöiden ja kustantajien kysymyksiin
+Teoston julkisten ohjesivujen perusteella. Neuvoja tarkistaa luonnoksen ja lähettää sen itse.
 
-Tekoälyapuri, joka auttaa musiikintekijöiden ja kustantajien palveluneuvojaa vastaamaan
-asiakkaiden kysymyksiin. Apuri lukee asiakkaan viestin, hakee vastauksen Teoston julkisilta
-ohjesivuilta ja kirjoittaa vastausluonnoksen asiakkaan kielellä (suomi, ruotsi tai englanti).
-Neuvoja tarkistaa luonnoksen ja lähettää sen itse.
+![Apuri](kuvakaappaus.png)
 
-> Tämä on henkilökohtainen harjoitusprojekti, ei Teoston virallinen työkalu. Se käyttää vain
-> teosto.fi:n julkisia sivuja.
+*Henkilökohtainen harjoitusprojekti, ei Teoston virallinen työkalu.*
 
-## Mitä apuri tekee
+## Miten se toimii
 
-1. **Analysoi viestin.** Tunnistaa kielen ja aiheen, arvioi tarvitaanko asiakkaan omia tietoja
-   (esim. tilitykset) ja muotoilee suomenkieliset hakulauseet.
-2. **Hakee ohjeista.** Etsii teosto.fi:n ohjesivuilta sopivimmat kohdat.
-3. **Kirjoittaa luonnoksen.** Vastaa vain löydettyjen lähteiden perusteella, näyttää lähdelinkit
-   ja listaa asiat, jotka neuvojan pitää tarkistaa.
-4. **Tarkistaa luonnoksen.** Erillinen tarkistajavaihe vertaa luonnosta lähteisiin ja
-   nostaa esiin väitteet, joita lähteet eivät tue.
-5. **Ohjaa vaikeat tapaukset ihmiselle.** Jos lähteet eivät riitä tai asia koskee asiakkaan omia
-   tietoja, apuri sanoo sen suoraan eikä arvaa.
+1. Claude lukee asiakkaan viestin, tunnistaa kielen ja aiheen ja muotoilee hakusanat.
+2. Hakusanoilla etsitään sopivimmat kohdat noin 120 ohjesivulta.
+3. Claude kirjoittaa luonnoksen asiakkaan kielellä (suomi, ruotsi tai englanti) vain
+   löydettyjen lähteiden pohjalta.
+4. Erillinen tarkistusvaihe vertaa luonnosta lähteisiin ja merkitsee väitteet, joita
+   lähteet eivät tue.
 
-## Rakenne
+Neuvoja näkee luonnoksen, lähdelinkit ja listan tarkistettavista kohdista. Kysymykset,
+jotka vaativat asiakkaan omia tietoja (esim. puuttuva tilitys), ohjataan ihmiselle.
 
-| Tiedosto | Tehtävä |
-|---|---|
-| `keraa.py` | Kerää teosto.fi:n ohjesivut (Musiikin tekijälle, Usein kysyttyä) ja pilkkoo ne väliotsikoittain osioiksi |
-| `haku.py` | Hakee osioista parhaat osumat (TF-IDF, merkkipalat, toimii hyvin suomen taivutusmuotojen kanssa) |
-| `apuri.py` | Työnkulku: analyysi, haku, luonnos ja tarkistus. Käyttää Clauden rajapintaa ja rakenteisia vastauksia |
-| `skills/teosto-asiakasvastaus/SKILL.md` | Vastausten kirjoitussäännöt omana skill-tiedostonaan: lähteet, kieli, sävy, rakenne ja milloin ohjataan ihmiselle. Samaa ohjetta voi käyttää myös esim. Copilot-agentissa |
-| `app.py` | Selainkäyttöliittymä (Streamlit) |
-| `testaa.py` | Ajaa testikysymykset läpi ja kirjoittaa tulokset arvioitavaksi |
+## Valinnat
 
-## Käyttöönotto
-
-Tarvitset Python 3.11:n tai uudemman ja Anthropic Console -tilin (platform.claude.com,
-erillinen claude.ai-tilauksesta), jolla on vähän krediittiä. Yksi vastaus maksaa noin 3–4 senttiä.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# Tunnukset: kirjaudu selaimella `ant auth login` tai aseta API-avain
-export ANTHROPIC_API_KEY=sk-ant-...   # Windows PowerShell: $env:ANTHROPIC_API_KEY="sk-ant-..."
-
-python keraa.py        # kerää ohjesivut (n. 3–4 min), tulos data/osiot.jsonl
-streamlit run app.py   # avaa apurin selaimeen
-```
-
-## Suunnitteluperiaatteet
-
-- **Context engineering:** malli saa vain tehtävään tarvittavan tiedon: haetut ohjekohdat,
-  analyysin tuloksen ja asiakkaan viestin selvästi merkittynä tiedoksi, ei ohjeiksi.
-- **Orkestrointi:** jokaisella vaiheella on oma roolinsa ja oma vastausrakenteensa
-  (analyysi, haku, luonnos, tarkistus). Vaiheita voi testata ja parantaa erikseen.
-- **Skillit:** kirjoitussäännöt ovat koodista erillään omassa tiedostossaan, joten niitä
-  voi muokata ilman ohjelmointia ja jakaa koko tiimille.
-- **Ihminen päättää:** apuri ei lähetä mitään itse.
+- **Lähteet ensin.** Malli ei saa vastata muistinsa varassa eikä keksiä summia tai
+  päivämääriä. Jos lähteet eivät riitä, se sanoo sen.
+- **Vaiheet erikseen.** Analyysi, haku, kirjoitus ja tarkistus ovat omia vaiheitaan,
+  joten jokaista voi testata ja parantaa erikseen.
+- **Säännöt omassa tiedostossaan.** Vastausten tyyli ja säännöt ovat tiedostossa
+  [`SKILL.md`](skills/teosto-asiakasvastaus/SKILL.md), jota voi muokata ilman ohjelmointia.
+- **Ihminen päättää.** Apuri ei lähetä mitään itse.
 
 ## Rajoitukset
 
-- Tietopohja on vain julkiset sivut. Apuri ei näe asiakkaan omia tietoja, joten se ohjaa
-  tilitys- ja rekisteröintikohtaiset kysymykset ihmiselle.
-- Ohjesivut pitää kerätä uudelleen, kun ne muuttuvat.
-- Haku perustuu sanojen samankaltaisuuteen. Isommassa käytössä semanttinen haku
-  (upotukset) löytäisi myös eri sanoin ilmaistut asiat.
-- Luonnos on aina tarkistettava. Apuri ei lähetä mitään itse.
+- Apuri näkee vain julkiset sivut, ei asiakkaan omia tietoja.
+- Haku perustuu sanojen samankaltaisuuteen, joten hyvin eri sanoin esitetty kysymys voi
+  jäädä löytymättä.
+- Yksi luonnos maksaa noin 5–8 senttiä.
 
-## Jatkokehitysideoita
+## Ajaminen
+
+Vaatii Python 3.11+ ja Anthropic API -avaimen.
+
+```
+pip install -r requirements.txt
+python keraa.py        # kerää ohjesivut
+streamlit run app.py   # käynnistää apurin
+```
 
 - Yhteys asiakkuudenhallintaan (esim. Salesforce), jolloin apuri näkisi tapauksen historian.
 - Neuvojien korjausten keruu ja niiden käyttö testiaineistona.
