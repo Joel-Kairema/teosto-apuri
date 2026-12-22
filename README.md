@@ -46,6 +46,3 @@ python keraa.py        # kerää ohjesivut
 streamlit run app.py   # käynnistää apurin
 ```
 
-- Yhteys asiakkuudenhallintaan (esim. Salesforce), jolloin apuri näkisi tapauksen historian.
-- Neuvojien korjausten keruu ja niiden käyttö testiaineistona.
-- Usein toistuvien kysymysten tunnistus, jotta ohjesivuja voi parantaa.
