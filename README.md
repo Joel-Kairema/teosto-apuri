@@ -1,3 +1,5 @@
+![Apuri](kuvakaappaus.png).
+
 # Palveluneuvojan apuri (prototyyppi)
 
 Tekoälyapuri, joka auttaa musiikintekijöiden ja kustantajien palveluneuvojaa vastaamaan
