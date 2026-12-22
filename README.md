@@ -40,9 +40,8 @@ jotka vaativat asiakkaan omia tietoja (esim. puuttuva tilitys), ohjataan ihmisel
 
 Vaatii Python 3.11+ ja Anthropic API -avaimen.
 
-```
-pip install -r requirements.txt
-python keraa.py        # kerää ohjesivut
-streamlit run app.py   # käynnistää apurin
-```
+1. Asenna kirjastot: `pip install -r requirements.txt`
+2. Aseta API-avain ympäristömuuttujaan `ANTHROPIC_API_KEY`.
+3. Kerää ohjesivut: `python keraa.py` (muutama minuutti, tallentuu kansioon `data/`)
+4. Käynnistä apuri: `streamlit run app.py` (aukeaa selaimeen)
 
